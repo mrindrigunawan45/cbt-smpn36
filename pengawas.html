@@ -7,27 +7,34 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
 
   <!-- 1. LAYAR LOGIN ADMIN/PENGAWAS -->
   <div id="login-screen" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-2xl shadow-lg p-6">
-      <h1 class="text-xl font-bold text-center text-slate-900">Login Pengawas / Admin</h1>
-      <p class="text-xs text-slate-500 text-center mt-1 mb-6">Gunakan akun yang dibuat di Supabase Auth</p>
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-sm border border-slate-200 p-7">
+      <div class="text-center mb-6">
+        <div class="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-900 text-white mb-3">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <h1 class="text-xl font-bold text-slate-900">Portal Pengawas</h1>
+        <p class="text-xs text-slate-500 mt-1">Masuk untuk memantau & mengelola ujian</p>
+      </div>
 
       <form id="login-form" class="space-y-4">
         <div>
-          <label class="block text-sm font-medium mb-1">Email</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
           <input id="email" type="email" required placeholder="pengawas@sekolah.sch.id"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
         </div>
         <div>
-          <label class="block text-sm font-medium mb-1">Password</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
           <input id="password" type="password" required placeholder="••••••••"
-            class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
         </div>
-        <div id="login-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 p-2.5 rounded-lg"></div>
-        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-2.5 rounded-lg">
+        <div id="login-error" class="hidden text-xs text-red-600 bg-red-50 border border-red-200 p-2.5 rounded-xl"></div>
+        <button type="submit" class="w-full bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold py-2.5 rounded-xl transition">
           Masuk Dasbor
         </button>
       </form>
@@ -36,63 +43,99 @@
 
   <!-- 2. DASBOR UTAMA -->
   <div id="dashboard-screen" class="hidden min-h-screen flex flex-col">
-    <!-- Navbar -->
-    <header class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between shadow">
-      <div>
-        <h1 class="font-bold text-lg">Dasbor Pengawas CBT</h1>
-        <p class="text-xs text-slate-400">Monitoring Real-time & Manajemen Ujian</p>
-      </div>
-      <div class="flex items-center gap-3">
-        <span id="admin-email" class="text-xs text-slate-300 hidden sm:inline"></span>
-        <button id="btn-logout" class="bg-red-600 hover:bg-red-700 text-xs font-medium px-3 py-1.5 rounded-lg">
-          Keluar
-        </button>
+    <!-- Navbar Minimalis -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-bold text-xs">
+            CBT
+          </div>
+          <div>
+            <h1 class="font-bold text-sm sm:text-base text-slate-900 leading-tight">Dasbor Pengawas</h1>
+            <div class="flex items-center gap-1.5 text-[11px] text-emerald-600 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Live Monitoring
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="admin-email" class="text-xs text-slate-500 hidden sm:inline"></span>
+          <button id="btn-logout" class="text-xs font-medium text-red-600 hover:bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg transition">
+            Keluar
+          </button>
+        </div>
       </div>
     </header>
 
     <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
-      <!-- PENGATURAN PIN PENGAWAS -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="font-bold text-slate-900">PIN Buka Blokir Pengawas</h2>
-          <p class="text-xs text-slate-500">Digunakan di HP siswa jika layar terkunci merah</p>
+
+      <!-- BARIS ATAS: 3 KARTU STATISTIK + 1 KARTU PIN RINGKAS -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Ujian Aktif -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+          <p class="text-xs font-medium text-slate-500">Ujian Aktif</p>
+          <p id="stat-active-exams" class="text-2xl font-bold text-slate-900 mt-1">0</p>
         </div>
-        <form id="pin-form" class="flex items-center gap-2">
-          <div class="relative">
-            <input id="admin-proctor-pin" type="password" required placeholder="PIN baru"
-              class="border border-slate-300 rounded-lg pl-3 pr-9 py-2 text-sm font-mono tracking-widest w-40 focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <button type="button" id="toggle-pin-visibility" title="Lihat/Sembunyikan PIN"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 focus:outline-none">
-              <svg id="eye-open" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              <svg id="eye-closed" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
-              </svg>
+
+        <!-- Siswa Terkunci -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+          <p class="text-xs font-medium text-slate-500">Siswa Terkunci</p>
+          <p id="stat-locked-count" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+
+        <!-- Total Log -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+          <p class="text-xs font-medium text-slate-500">Total Log</p>
+          <p id="stat-total-logs" class="text-2xl font-bold text-slate-900 mt-1">0</p>
+        </div>
+
+        <!-- Pengaturan PIN Pengawas (Ringkas) -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs col-span-2 lg:col-span-1">
+          <p class="text-xs font-medium text-slate-500 mb-1.5">PIN Buka Blokir</p>
+          <form id="pin-form" class="flex items-center gap-1.5">
+            <div class="relative flex-1">
+              <input id="admin-proctor-pin" type="password" required placeholder="PIN"
+                class="w-full border border-slate-300 rounded-lg pl-2.5 pr-8 py-1.5 text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+              <button type="button" id="toggle-pin-visibility" title="Lihat/Sembunyikan PIN"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                <svg id="eye-open" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg id="eye-closed" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                </svg>
+              </button>
+            </div>
+            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg shrink-0 transition">
+              Simpan
             </button>
-          </div>
-          <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-lg">
-            Simpan PIN
-          </button>
-        </form>
+          </form>
+        </div>
       </section>
 
       <!-- BAGIAN A: MONITORING PELANGGARAN REAL-TIME -->
-      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
-            <h2 class="font-bold text-slate-900 flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
-              Log Pelanggaran Real-time
-            </h2>
-            <p class="text-xs text-slate-500 mt-0.5">Menampilkan 20 log per halaman</p>
+            <h2 class="font-bold text-slate-900 text-sm sm:text-base">Log Pelanggaran</h2>
+            <p class="text-xs text-slate-500">Menampilkan 20 data per halaman</p>
           </div>
-          <div class="flex items-center gap-2">
-            <button onclick="clearAllViolations()" class="text-xs bg-red-50 hover:bg-red-100 text-red-600 px-3 py-1.5 rounded-lg font-medium">
-              Clear All Log
+
+          <!-- Search, Filter & Actions -->
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="search-log" type="text" placeholder="Cari nama / kelas..." oninput="handleFilterChange()"
+              class="border border-slate-200 bg-slate-50 rounded-lg px-3 py-1.5 text-xs w-44 focus:outline-none focus:bg-white focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+            
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-lg cursor-pointer select-none">
+              <input id="filter-locked" type="checkbox" onchange="handleFilterChange()" class="rounded text-red-600 focus:ring-red-500" />
+              Terkunci saja
+            </label>
+
+            <button onclick="clearAllViolations()" class="text-xs text-red-600 hover:bg-red-50 border border-red-200 px-2.5 py-1.5 rounded-lg font-medium transition">
+              Clear All
             </button>
-            <button onclick="loadViolations()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium">
+            <button onclick="loadViolations()" class="text-xs text-slate-600 hover:bg-slate-100 border border-slate-200 px-2.5 py-1.5 rounded-lg font-medium transition">
               Refresh
             </button>
           </div>
@@ -100,29 +143,29 @@
 
         <div class="overflow-x-auto">
           <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+            <thead class="bg-slate-50/70 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-100">
               <tr>
-                <th class="px-4 py-3">Waktu</th>
-                <th class="px-4 py-3">Nama & Kelas</th>
-                <th class="px-4 py-3">Jenis Pelanggaran</th>
-                <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3 text-right">Aksi</th>
+                <th class="px-5 py-3 font-semibold">Waktu</th>
+                <th class="px-5 py-3 font-semibold">Nama & Kelas</th>
+                <th class="px-5 py-3 font-semibold">Keterangan</th>
+                <th class="px-5 py-3 font-semibold">Status</th>
+                <th class="px-5 py-3 font-semibold text-right">Aksi</th>
               </tr>
             </thead>
             <tbody id="violation-tbody" class="divide-y divide-slate-100">
-              <tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada pelanggaran terdeteksi.</td></tr>
+              <tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Belum ada pelanggaran terdeteksi.</td></tr>
             </tbody>
           </table>
         </div>
 
         <!-- Pagination Controls -->
-        <div id="violation-pagination" class="hidden border-t border-slate-100 px-4 py-3 bg-slate-50/50 flex items-center justify-between text-xs">
+        <div id="violation-pagination" class="hidden border-t border-slate-100 px-5 py-3 bg-slate-50/40 flex items-center justify-between text-xs">
           <span id="page-info" class="text-slate-500 font-medium">Halaman 1 dari 1</span>
           <div class="flex items-center gap-2">
-            <button id="btn-prev" onclick="changePage(-1)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-medium">
+            <button id="btn-prev" onclick="changePage(-1)" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition">
               Sebelumnya
             </button>
-            <button id="btn-next" onclick="changePage(1)" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-medium">
+            <button id="btn-next" onclick="changePage(1)" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed font-medium transition">
               Berikutnya
             </button>
           </div>
@@ -132,60 +175,66 @@
       <!-- BAGIAN B: KELOLA UJIAN & LINK GOOGLE FORM -->
       <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Form Tambah Ujian -->
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 h-fit">
-          <h2 class="font-bold text-slate-900 mb-4">Tambah Ujian Baru</h2>
-          <form id="add-exam-form" class="space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 h-fit shadow-xs">
+          <h2 class="font-bold text-slate-900 text-sm sm:text-base mb-4">Tambah Ujian Baru</h2>
+          <form id="add-exam-form" class="space-y-3.5">
             <div>
-              <label class="block text-xs font-medium mb-1">Judul Mata Pelajaran</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Judul Mata Pelajaran</label>
               <input id="exam-title" type="text" required placeholder="Contoh: IPA Kelas 9"
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
             </div>
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-xs font-medium mb-1">Kelas</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Kelas</label>
                 <input id="exam-grade" type="text" placeholder="9"
-                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
               </div>
               <div>
-                <label class="block text-xs font-medium mb-1">Token Ujian</label>
+                <label class="block text-xs font-medium text-slate-600 mb-1">Token Ujian</label>
                 <input id="exam-token" type="text" required placeholder="IPA926"
-                  class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm uppercase font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm uppercase font-mono focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
               </div>
             </div>
             <div>
-              <label class="block text-xs font-medium mb-1">Link Google Form Asli</label>
+              <label class="block text-xs font-medium text-slate-600 mb-1">Link Google Form Asli</label>
               <input id="exam-url" type="url" required placeholder="https://docs.google.com/forms/..."
-                class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
             </div>
-            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-lg">
+            <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold py-2.5 rounded-xl transition">
               Simpan Ujian
             </button>
           </form>
         </div>
 
         <!-- Daftar Ujian -->
-        <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-          <div class="p-4 sm:p-5 border-b border-slate-200">
-            <h2 class="font-bold text-slate-900">Daftar Ujian Aktif & Nonaktif</h2>
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs">
+          <div class="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-bold text-slate-900 text-sm sm:text-base">Daftar Ujian</h2>
+            <span class="text-[11px] text-slate-400">Klik token untuk menyalin</span>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-sm text-left">
-              <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+              <thead class="bg-slate-50/70 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-100">
                 <tr>
-                  <th class="px-4 py-3">Mapel</th>
-                  <th class="px-4 py-3">Token</th>
-                  <th class="px-4 py-3">Status</th>
-                  <th class="px-4 py-3 text-right">Aksi</th>
+                  <th class="px-5 py-3 font-semibold">Mapel</th>
+                  <th class="px-5 py-3 font-semibold">Token</th>
+                  <th class="px-5 py-3 font-semibold">Status</th>
+                  <th class="px-5 py-3 font-semibold text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody id="exam-tbody" class="divide-y divide-slate-100">
-                <tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Memuat data...</td></tr>
+                <tr><td colspan="4" class="px-5 py-8 text-center text-slate-400 text-xs">Memuat data...</td></tr>
               </tbody>
             </table>
           </div>
         </div>
       </section>
     </main>
+  </div>
+
+  <!-- Toast Notifikasi Ringkas -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg z-50 transition-opacity">
+    Tersalin!
   </div>
 
   <script>
@@ -197,12 +246,23 @@
     const dashboardScreen = document.getElementById('dashboard-screen');
     const loginError = document.getElementById('login-error');
 
-    // State Pagination Log Pelanggaran
     const PAGE_SIZE = 20;
     let currentPage = 1;
     let cachedViolations = [];
 
-    // Cek sesi login saat halaman dibuka
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2000);
+    }
+
+    function copyToken(token) {
+      navigator.clipboard.writeText(token).then(() => {
+        showToast(`Token "${token}" berhasil disalin`);
+      });
+    }
+
     async function checkSession() {
       const { data: { session } } = await db.auth.getSession();
       if (session) {
@@ -245,7 +305,7 @@
       location.reload();
     });
 
-    // Load PIN Pengawas saat ini
+    // Load PIN Pengawas
     async function loadProctorPin() {
       const { data } = await db
         .from('settings')
@@ -257,7 +317,7 @@
       }
     }
 
-    // Simpan perubahan PIN Pengawas
+    // Simpan PIN Pengawas
     document.getElementById('pin-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const newPin = document.getElementById('admin-proctor-pin').value.trim();
@@ -268,11 +328,11 @@
       if (error) {
         alert('Gagal menyimpan PIN: ' + error.message);
       } else {
-        alert('PIN Pengawas berhasil diperbarui!');
+        showToast('PIN Pengawas diperbarui');
       }
     });
 
-    // Toggle Lihat/Sembunyikan PIN Pengawas
+    // Toggle Lihat/Sembunyikan PIN
     document.getElementById('toggle-pin-visibility').addEventListener('click', () => {
       const pinInput = document.getElementById('admin-proctor-pin');
       const eyeOpen = document.getElementById('eye-open');
@@ -289,7 +349,7 @@
       }
     });
 
-    // Load Daftar Pelanggaran dari Supabase
+    // Load Log Pelanggaran
     async function loadViolations() {
       const { data, error } = await db
         .from('violation_logs')
@@ -299,9 +359,37 @@
 
       if (error) return;
       cachedViolations = data || [];
-      const totalPages = Math.max(1, Math.ceil(cachedViolations.length / PAGE_SIZE));
-      if (currentPage > totalPages) currentPage = totalPages;
+      updateStats();
       renderViolations();
+    }
+
+    function updateStats() {
+      const lockedCount = cachedViolations.filter(v => !v.is_resolved).length;
+      const lockedEl = document.getElementById('stat-locked-count');
+      lockedEl.textContent = lockedCount;
+      lockedEl.className = `text-2xl font-bold mt-1 ${lockedCount > 0 ? 'text-red-600' : 'text-slate-900'}`;
+      document.getElementById('stat-total-logs').textContent = cachedViolations.length;
+    }
+
+    function getFilteredViolations() {
+      const query = document.getElementById('search-log').value.trim().toLowerCase();
+      const lockedOnly = document.getElementById('filter-locked').checked;
+
+      return cachedViolations.filter(v => {
+        const matchName = !query || (v.student_name || '').toLowerCase().includes(query);
+        const matchStatus = !lockedOnly || !v.is_resolved;
+        return matchName && matchStatus;
+      });
+    }
+
+    function handleFilterChange() {
+      currentPage = 1;
+      renderViolations();
+    }
+
+    function formatViolationType(type) {
+      if (type === 'focus_loss') return 'Keluar Layar';
+      return type || '-';
     }
 
     // Render Tabel Pelanggaran per Halaman
@@ -312,43 +400,48 @@
       const btnPrev = document.getElementById('btn-prev');
       const btnNext = document.getElementById('btn-next');
 
-      if (!cachedViolations || cachedViolations.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">Belum ada pelanggaran terdeteksi.</td></tr>';
+      const filtered = getFilteredViolations();
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-xs">Tidak ada data pelanggaran yang cocok.</td></tr>';
         pagination.classList.add('hidden');
         return;
       }
 
-      const totalPages = Math.ceil(cachedViolations.length / PAGE_SIZE);
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+
       const start = (currentPage - 1) * PAGE_SIZE;
-      const pageItems = cachedViolations.slice(start, start + PAGE_SIZE);
+      const pageItems = filtered.slice(start, start + PAGE_SIZE);
 
       tbody.innerHTML = pageItems.map(v => {
         const time = new Date(v.created_at).toLocaleTimeString('id-ID');
         const statusBadge = v.is_resolved
-          ? '<span class="bg-green-100 text-green-700 text-xs px-2 py-0.5 rounded-full font-medium">Selesai</span>'
-          : '<span class="bg-red-100 text-red-700 text-xs px-2 py-0.5 rounded-full font-medium">Terkunci</span>';
+          ? '<span class="inline-flex items-center gap-1 bg-emerald-50 text-emerald-700 text-[11px] px-2.5 py-0.5 rounded-full font-medium">Selesai</span>'
+          : '<span class="inline-flex items-center gap-1 bg-red-50 text-red-700 text-[11px] px-2.5 py-0.5 rounded-full font-semibold">Terkunci</span>';
         const actionBtn = v.is_resolved
-          ? '-'
-          : `<button onclick="resolveViolation('${v.id}')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium px-2.5 py-1 rounded">Tandai Selesai</button>`;
+          ? '<span class="text-slate-300 text-xs">-</span>'
+          : `<button onclick="resolveViolation('${v.id}')" class="text-xs bg-blue-50 hover:bg-blue-100 text-blue-700 font-medium px-2.5 py-1 rounded-lg transition">Selesai</button>`;
         return `
-          <tr class="${v.is_resolved ? 'opacity-60' : 'bg-red-50/30'}">
-            <td class="px-4 py-3 font-mono text-xs">${time}</td>
-            <td class="px-4 py-3 font-medium">${v.student_name}</td>
-            <td class="px-4 py-3 text-xs font-mono text-slate-600">${v.violation_type}</td>
-            <td class="px-4 py-3">${statusBadge}</td>
-            <td class="px-4 py-3 text-right">${actionBtn}</td>
+          <tr class="${v.is_resolved ? 'opacity-65 hover:opacity-100' : 'bg-red-50/20'} hover:bg-slate-50/80 transition">
+            <td class="px-5 py-3 font-mono text-xs text-slate-500">${time}</td>
+            <td class="px-5 py-3 font-medium text-slate-900 text-xs sm:text-sm">${v.student_name}</td>
+            <td class="px-5 py-3 text-xs text-slate-600">${formatViolationType(v.violation_type)}</td>
+            <td class="px-5 py-3">${statusBadge}</td>
+            <td class="px-5 py-3 text-right">${actionBtn}</td>
           </tr>
         `;
       }).join('');
 
       pagination.classList.remove('hidden');
-      pageInfo.textContent = `Halaman ${currentPage} dari ${totalPages} (${cachedViolations.length} log)`;
+      pageInfo.textContent = `Halaman ${currentPage} dari ${totalPages} (${filtered.length} log)`;
       btnPrev.disabled = currentPage <= 1;
       btnNext.disabled = currentPage >= totalPages;
     }
 
     function changePage(delta) {
-      const totalPages = Math.max(1, Math.ceil(cachedViolations.length / PAGE_SIZE));
+      const filtered = getFilteredViolations();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
       const next = currentPage + delta;
       if (next >= 1 && next <= totalPages) {
         currentPage = next;
@@ -373,10 +466,10 @@
         return;
       }
       currentPage = 1;
+      showToast('Semua log berhasil dibersihkan');
       loadViolations();
     }
 
-    // Real-time Listener untuk Pelanggaran Baru
     function subscribeViolations() {
       db.channel('violation_changes')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'violation_logs' }, () => {
@@ -394,27 +487,36 @@
 
       const tbody = document.getElementById('exam-tbody');
       if (error || !data || data.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="4" class="px-4 py-6 text-center text-slate-400">Belum ada ujian.</td></tr>';
+        document.getElementById('stat-active-exams').textContent = '0';
+        tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-8 text-center text-slate-400 text-xs">Belum ada ujian.</td></tr>';
         return;
       }
 
+      const activeCount = data.filter(e => e.is_active).length;
+      document.getElementById('stat-active-exams').textContent = activeCount;
+
       tbody.innerHTML = data.map(e => `
-        <tr>
-          <td class="px-4 py-3">
-            <div class="font-medium text-slate-900">${e.title}</div>
-            <div class="text-xs text-slate-500">Kelas ${e.grade || '-'}</div>
+        <tr class="hover:bg-slate-50/80 transition">
+          <td class="px-5 py-3">
+            <div class="font-medium text-slate-900 text-xs sm:text-sm">${e.title}</div>
+            <div class="text-[11px] text-slate-400">Kelas ${e.grade || '-'}</div>
           </td>
-          <td class="px-4 py-3 font-mono font-semibold text-blue-700">${e.token}</td>
-          <td class="px-4 py-3">
-            <span class="${e.is_active ? 'bg-green-100 text-green-700' : 'bg-slate-200 text-slate-600'} text-xs px-2 py-0.5 rounded-full font-medium">
+          <td class="px-5 py-3">
+            <button onclick="copyToken('${e.token}')" title="Klik untuk salin token"
+              class="font-mono text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg transition">
+              ${e.token}
+            </button>
+          </td>
+          <td class="px-5 py-3">
+            <span class="${e.is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'} text-[11px] px-2.5 py-0.5 rounded-full font-medium">
               ${e.is_active ? 'Aktif' : 'Nonaktif'}
             </span>
           </td>
-          <td class="px-4 py-3 text-right space-x-1">
-            <button onclick="toggleExam('${e.id}', ${!e.is_active})" class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded font-medium">
+          <td class="px-5 py-3 text-right space-x-1.5 whitespace-nowrap">
+            <button onclick="toggleExam('${e.id}', ${!e.is_active})" class="text-xs border border-slate-200 bg-white hover:bg-slate-50 px-2.5 py-1 rounded-lg font-medium transition">
               ${e.is_active ? 'Matikan' : 'Aktifkan'}
             </button>
-            <button onclick="deleteExam('${e.id}')" class="text-xs bg-red-50 hover:bg-red-100 text-red-600 px-2.5 py-1 rounded font-medium">
+            <button onclick="deleteExam('${e.id}')" class="text-xs border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 px-2.5 py-1 rounded-lg font-medium transition">
               Hapus
             </button>
           </td>
@@ -439,6 +541,7 @@
         return;
       }
       e.target.reset();
+      showToast('Ujian baru ditambahkan');
       loadExams();
     });
 
@@ -450,6 +553,7 @@
     async function deleteExam(id) {
       if (!confirm('Hapus ujian ini?')) return;
       await db.from('exams').delete().eq('id', id);
+      showToast('Ujian dihapus');
       loadExams();
     }
 
