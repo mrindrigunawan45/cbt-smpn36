@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CBT Ujian Sekolah</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    /* Cegah blok teks/copy-paste di area ujian */
+    body {
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ========================================== -->
+  <!-- 1. LAYAR PILIH UJIAN & INPUT TOKEN         -->
+  <!-- ========================================== -->
+  <div id="lobby-screen" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-lg p-6">
+      <div class="text-center mb-6">
+        <h1 class="text-2xl font-bold text-slate-900">Portal Ujian CBT</h1>
+        <p class="text-sm text-slate-500 mt-1">Pilih mata pelajaran, isi identitas, dan masukkan token</p>
+      </div>
+
+      <form id="exam-form" class="space-y-4">
+        <!-- Pilihan Mapel -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Mata Pelajaran</label>
+          <select id="exam-select" required class="w-full border border-slate-300 rounded-lg px-3 py-2.5 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="">Memuat daftar ujian...</option>
+          </select>
+        </div>
+
+        <!-- Nama Lengkap & Kelas (Terpisah) -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-sm font-medium mb-1">Nama Lengkap</label>
+            <input id="student-name" type="text" required placeholder="Contoh: Budi Santoso"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div>
+            <label class="block text-sm font-medium mb-1">Kelas</label>
+            <input id="student-class" type="text" required placeholder="Mis: 8A"
+              class="w-full border border-slate-300 rounded-lg px-3 py-2.5 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+        </div>
+
+        <!-- Token -->
+        <div>
+          <label class="block text-sm font-medium mb-1">Token Ujian</label>
+          <input id="exam-token" type="text" required placeholder="Masukkan token dari pengawas"
+            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 uppercase tracking-widest font-mono focus:outline-none focus:ring-2 focus:ring-blue-500" />
+        </div>
+
+        <!-- Pesan Error -->
+        <div id="error-msg" class="hidden text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3"></div>
+
+        <button id="btn-submit" type="submit"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition">
+          Mulai Ujian
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2. LAYAR UJIAN (IFRAME GOOGLE FORM)        -->
+  <!-- ========================================== -->
+  <div id="exam-screen" class="hidden fixed inset-0 bg-white flex flex-col">
+    <!-- Top Bar Ringkas -->
+    <div class="bg-slate-900 text-white px-4 py-2.5 flex items-center justify-between text-sm shrink-0">
+      <div class="truncate pr-2">
+        <span id="active-exam-title" class="font-semibold">Ujian</span>
+        <span class="mx-2 text-slate-400">|</span>
+        <span id="active-student-name" class="text-slate-300">Siswa</span>
+      </div>
+      <button id="btn-finish" class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded font-medium text-xs shrink-0">
+        Selesai Ujian
+      </button>
+    </div>
+
+    <!-- Container Google Form -->
+    <iframe id="form-iframe" class="w-full flex-1 border-0" src="" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"></iframe>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. LAYAR BLOKIR PELANGGARAN (FOCUS LOSS)   -->
+  <!-- ========================================== -->
+  <div id="lock-screen" class="hidden fixed inset-0 bg-red-700 text-white z-50 flex flex-col items-center justify-center p-6 text-center">
+    <div class="bg-red-800/80 border border-red-400 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+      <h2 class="text-2xl font-bold mb-2">UJIAN TERKUNCI!</h2>
+      <p class="text-sm text-red-100 mb-4">
+        Anda terdeteksi meninggalkan layar ujian. Kejadian ini telah dilaporkan ke dasbor pengawas.
+      </p>
+      <div class="space-y-3">
+        <input id="proctor-pin" type="password" inputmode="numeric" placeholder="Masukkan PIN Pengawas"
+          class="w-full rounded-lg px-3 py-2.5 text-slate-900 text-center tracking-widest font-mono focus:outline-none" />
+        <button id="btn-unlock" class="w-full bg-white text-red-700 font-bold py-2.5 rounded-lg hover:bg-red-50">
+          Buka Kunci
+        </button>
+        <p id="pin-error" class="hidden text-xs text-yellow-200">PIN Pengawas salah!</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // KONFIGURASI SUPABASE
+    // ==========================================
+    const SUPABASE_URL = 'https://paruxaphvwxeyluprorp.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_Z3bvd8Qq49PBLPio_E8ggQ_QUCtukGW';
+    const PROCTOR_PIN = '123456'; // PIN sementara di HP untuk buka blokir
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // State ujian aktif
+    let currentExamId = null;
+    let currentStudentIdentity = null;
+    let isExamActive = false;
+
+    // Elemen DOM
+    const lobbyScreen = document.getElementById('lobby-screen');
+    const examScreen = document.getElementById('exam-screen');
+    const lockScreen = document.getElementById('lock-screen');
+    const examSelect = document.getElementById('exam-select');
+    const examForm = document.getElementById('exam-form');
+    const errorMsg = document.getElementById('error-msg');
+    const btnSubmit = document.getElementById('btn-submit');
+    const formIframe = document.getElementById('form-iframe');
+
+    // 1. Ambil daftar ujian aktif lewat RPC (tanpa token & URL)
+    async function loadActiveExams() {
+      const { data, error } = await db.rpc('get_active_exams');
+      if (error || !data || data.length === 0) {
+        examSelect.innerHTML = '<option value="">Tidak ada ujian aktif</option>';
+        return;
+      }
+      examSelect.innerHTML = '<option value="">-- Pilih Mata Pelajaran --</option>';
+      data.forEach(exam => {
+        const opt = document.createElement('option');
+        opt.value = exam.id;
+        opt.textContent = `${exam.title}${exam.grade ? ' (Kelas ' + exam.grade + ')' : ''}`;
+        examSelect.appendChild(opt);
+      });
+    }
+
+    // 2. Validasi token & muat Google Form
+    examForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorMsg.classList.add('hidden');
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Memeriksa token...';
+
+      const examId = examSelect.value;
+      const studentName = document.getElementById('student-name').value.trim();
+      const studentClass = document.getElementById('student-class').value.trim().toUpperCase();
+      const token = document.getElementById('exam-token').value.trim();
+
+      const { data, error } = await db.rpc('verify_exam_token', {
+        p_exam_id: examId,
+        p_token: token
+      });
+
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = 'Mulai Ujian';
+
+      if (error || !data || !data.success) {
+        errorMsg.textContent = data?.message || 'Gagal memvalidasi token. Periksa koneksi.';
+        errorMsg.classList.remove('hidden');
+        return;
+      }
+
+      // Gabungkan Nama Lengkap dan Kelas untuk top bar & log pengawas
+      currentExamId = examId;
+      currentStudentIdentity = `${studentName} - ${studentClass}`;
+      isExamActive = true;
+
+      document.getElementById('active-exam-title').textContent = data.title;
+      document.getElementById('active-student-name').textContent = currentStudentIdentity;
+
+      // Tambahkan ?embedded=true agar tampilan Google Form lebih pas di iframe
+      let formUrl = data.google_form_url;
+      if (!formUrl.includes('embedded=true')) {
+        formUrl += (formUrl.includes('?') ? '&' : '?') + 'embedded=true';
+      }
+      formIframe.src = formUrl;
+
+      lobbyScreen.classList.add('hidden');
+      examScreen.classList.remove('hidden');
+    });
+
+    // 3. Deteksi Pindah Layar / Keluar Aplikasi (Focus Loss)
+    async function triggerViolation(type) {
+      if (!isExamActive) return;
+
+      // Tampilkan layar kunci merah
+      lockScreen.classList.remove('hidden');
+
+      // Kirim laporan real-time ke tabel violation_logs Supabase
+      await db.from('violation_logs').insert({
+        exam_id: currentExamId,
+        student_name: currentStudentIdentity,
+        violation_type: type
+      });
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && isExamActive) {
+        triggerViolation('focus_loss');
+      }
+    });
+
+    // 4. Buka Kunci oleh Pengawas
+    document.getElementById('btn-unlock').addEventListener('click', () => {
+      const pinInput = document.getElementById('proctor-pin');
+      const pinError = document.getElementById('pin-error');
+      if (pinInput.value === PROCTOR_PIN) {
+        lockScreen.classList.add('hidden');
+        pinError.classList.add('hidden');
+        pinInput.value = '';
+      } else {
+        pinError.classList.remove('hidden');
+      }
+    });
+
+    // 5. Tombol Selesai Ujian
+    document.getElementById('btn-finish').addEventListener('click', () => {
+      const confirmExit = confirm('Pastikan kamu sudah menekan tombol KIRIM / SUBMIT di Google Form. Keluar dari ujian?');
+      if (confirmExit) {
+        isExamActive = false;
+        formIframe.src = '';
+        examScreen.classList.add('hidden');
+        lobbyScreen.classList.remove('hidden');
+        document.getElementById('exam-token').value = '';
+      }
+    });
+
+    // Jalankan saat halaman dibuka
+    loadActiveExams();
+  </script>
+</body>
+</html>
