@@ -121,7 +121,6 @@
     // ==========================================
     const SUPABASE_URL = 'https://paruxaphvwxeyluprorp.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_Z3bvd8Qq49PBLPio_E8ggQ_QUCtukGW';
-    const PROCTOR_PIN = '123456'; // PIN sementara di HP untuk buka blokir
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -222,11 +221,23 @@
       }
     });
 
-    // 4. Buka Kunci oleh Pengawas
-    document.getElementById('btn-unlock').addEventListener('click', () => {
+    // 4. Buka Kunci oleh Pengawas (Validasi aman lewat Supabase RPC)
+    document.getElementById('btn-unlock').addEventListener('click', async () => {
       const pinInput = document.getElementById('proctor-pin');
       const pinError = document.getElementById('pin-error');
-      if (pinInput.value === PROCTOR_PIN) {
+      const btnUnlock = document.getElementById('btn-unlock');
+
+      btnUnlock.disabled = true;
+      btnUnlock.textContent = 'Memeriksa...';
+
+      const { data: isValid, error } = await db.rpc('verify_proctor_pin', {
+        p_pin: pinInput.value.trim()
+      });
+
+      btnUnlock.disabled = false;
+      btnUnlock.textContent = 'Buka Kunci';
+
+      if (!error && isValid === true) {
         lockScreen.classList.add('hidden');
         pinError.classList.add('hidden');
         pinInput.value = '';
