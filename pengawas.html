@@ -51,6 +51,21 @@
     </header>
 
     <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
+      <!-- PENGATURAN PIN PENGAWAS -->
+      <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-bold text-slate-900">PIN Buka Blokir Pengawas</h2>
+          <p class="text-xs text-slate-500">Digunakan di HP siswa jika layar terkunci merah</p>
+        </div>
+        <form id="pin-form" class="flex items-center gap-2">
+          <input id="admin-proctor-pin" type="text" required placeholder="PIN baru"
+            class="border border-slate-300 rounded-lg px-3 py-2 text-sm font-mono tracking-widest w-36 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+            Simpan PIN
+          </button>
+        </form>
+      </section>
+
       <!-- BAGIAN A: MONITORING PELANGGARAN REAL-TIME -->
       <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between">
@@ -167,6 +182,7 @@
       loginScreen.classList.add('hidden');
       dashboardScreen.classList.remove('hidden');
       document.getElementById('admin-email').textContent = user.email;
+      loadProctorPin();
       loadExams();
       loadViolations();
       subscribeViolations();
@@ -192,6 +208,33 @@
     document.getElementById('btn-logout').addEventListener('click', async () => {
       await db.auth.signOut();
       location.reload();
+    });
+
+    // Load PIN Pengawas saat ini
+    async function loadProctorPin() {
+      const { data } = await db
+        .from('settings')
+        .select('value')
+        .eq('key', 'proctor_pin')
+        .single();
+      if (data) {
+        document.getElementById('admin-proctor-pin').value = data.value;
+      }
+    }
+
+    // Simpan perubahan PIN Pengawas
+    document.getElementById('pin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newPin = document.getElementById('admin-proctor-pin').value.trim();
+      const { error } = await db
+        .from('settings')
+        .upsert({ key: 'proctor_pin', value: newPin, updated_at: new Date().toISOString() });
+
+      if (error) {
+        alert('Gagal menyimpan PIN: ' + error.message);
+      } else {
+        alert('PIN Pengawas berhasil diperbarui menjadi: ' + newPin);
+      }
     });
 
     // Load Daftar Pelanggaran
