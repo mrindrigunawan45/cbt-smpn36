@@ -69,8 +69,8 @@
 
     <main class="max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
 
-      <!-- BARIS ATAS: 3 KARTU STATISTIK + 1 KARTU PIN RINGKAS -->
-      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <!-- BARIS ATAS: 3 KARTU STATISTIK + 2 KARTU PENGATURAN RINGKAS -->
+      <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
         <!-- Ujian Aktif -->
         <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
           <p class="text-xs font-medium text-slate-500">Ujian Aktif</p>
@@ -84,12 +84,12 @@
         </div>
 
         <!-- Total Log -->
-        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs">
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs col-span-2 sm:col-span-1">
           <p class="text-xs font-medium text-slate-500">Total Log</p>
           <p id="stat-total-logs" class="text-2xl font-bold text-slate-900 mt-1">0</p>
         </div>
 
-        <!-- Pengaturan PIN Pengawas (Ringkas) -->
+        <!-- Pengaturan PIN Pengawas (Buka Blokir / Lanjut Ujian) -->
         <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs col-span-2 lg:col-span-1">
           <p class="text-xs font-medium text-slate-500 mb-1.5">PIN Buka Blokir</p>
           <form id="pin-form" class="flex items-center gap-1.5">
@@ -108,6 +108,30 @@
               </button>
             </div>
             <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg shrink-0 transition">
+              Simpan
+            </button>
+          </form>
+        </div>
+
+        <!-- Pengaturan Password Keluar APK (Exambro) -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs col-span-2 lg:col-span-1">
+          <p class="text-xs font-medium text-slate-500 mb-1.5">Password Keluar APK</p>
+          <form id="exit-pw-form" class="flex items-center gap-1.5">
+            <div class="relative flex-1">
+              <input id="admin-exit-pw" type="password" required placeholder="Password"
+                class="w-full border border-slate-300 rounded-lg pl-2.5 pr-8 py-1.5 text-xs font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:border-blue-500" />
+              <button type="button" id="toggle-exit-pw-visibility" title="Lihat/Sembunyikan Password"
+                class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                <svg id="exit-eye-open" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                </svg>
+                <svg id="exit-eye-closed" xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l18 18" />
+                </svg>
+              </button>
+            </div>
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-2.5 py-1.5 rounded-lg shrink-0 transition">
               Simpan
             </button>
           </form>
@@ -278,6 +302,7 @@
       dashboardScreen.classList.remove('hidden');
       document.getElementById('admin-email').textContent = user.email;
       loadProctorPin();
+      loadExitPassword();
       loadExams();
       loadViolations();
       subscribeViolations();
@@ -305,13 +330,13 @@
       location.reload();
     });
 
-    // Load PIN Pengawas
+    // Load PIN Pengawas (Buka Blokir)
     async function loadProctorPin() {
       const { data } = await db
         .from('settings')
         .select('value')
         .eq('key', 'proctor_pin')
-        .single();
+        .maybeSingle();
       if (data) {
         document.getElementById('admin-proctor-pin').value = data.value;
       }
@@ -344,6 +369,50 @@
         eyeClosed.classList.remove('hidden');
       } else {
         pinInput.type = 'password';
+        eyeOpen.classList.remove('hidden');
+        eyeClosed.classList.add('hidden');
+      }
+    });
+
+    // Load Password Keluar APK (Exambro)
+    async function loadExitPassword() {
+      const { data } = await db
+        .from('settings')
+        .select('value')
+        .eq('key', 'exit_password')
+        .maybeSingle();
+      if (data) {
+        document.getElementById('admin-exit-pw').value = data.value;
+      }
+    }
+
+    // Simpan Password Keluar APK
+    document.getElementById('exit-pw-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newPw = document.getElementById('admin-exit-pw').value.trim();
+      const { error } = await db
+        .from('settings')
+        .upsert({ key: 'exit_password', value: newPw, updated_at: new Date().toISOString() });
+
+      if (error) {
+        alert('Gagal menyimpan Password Keluar: ' + error.message);
+      } else {
+        showToast('Password Keluar APK diperbarui');
+      }
+    });
+
+    // Toggle Lihat/Sembunyikan Password Keluar
+    document.getElementById('toggle-exit-pw-visibility').addEventListener('click', () => {
+      const pwInput = document.getElementById('admin-exit-pw');
+      const eyeOpen = document.getElementById('exit-eye-open');
+      const eyeClosed = document.getElementById('exit-eye-closed');
+
+      if (pwInput.type === 'password') {
+        pwInput.type = 'text';
+        eyeOpen.classList.add('hidden');
+        eyeClosed.classList.remove('hidden');
+      } else {
+        pwInput.type = 'password';
         eyeOpen.classList.remove('hidden');
         eyeClosed.classList.add('hidden');
       }
